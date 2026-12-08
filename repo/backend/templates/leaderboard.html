@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard - DarkGuard{% endblock %}
+{% block body %}
+<h1>Most manipulative sites</h1>
+<p class="sub">Lowest average Trust Score across all recorded scans. Scores come from automated checks and can include false positives; treat this as a lead for review, not a verdict.</p>
+<div class="card wrap">
+{% if rows %}<table><thead><tr><th>Rank</th><th>Site</th><th>Avg Trust Score</th><th>Scans</th><th>Total findings</th></tr></thead><tbody>
+{% for r in rows %}{% set cls = 'good' if r.avg_score >= 80 else 'warn' if r.avg_score >= 50 else 'bad' %}
+<tr><td><span class="rank {{ 'r' ~ loop.index if loop.index <= 3 }}">{{ loop.index }}</span></td><td><strong>{{ r.domain }}</strong></td>
+<td>{{ r.avg_score|int }} <span class="pill {{ cls }}">{{ grade(r.avg_score) }}</span></td><td>{{ r.scans }}</td><td>{{ r.findings }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="muted">No scans recorded yet.</p>{% endif %}</div>
+{% endblock %}

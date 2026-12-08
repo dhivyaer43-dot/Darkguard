@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ s['domain'] }} report - DarkGuard{% endblock %}
+{% block body %}
+{% set cls = 'good' if s['score'] >= 80 else 'warn' if s['score'] >= 50 else 'bad' %}
+<h1>{{ s['domain'] }}</h1>
+<p class="sub">Compliance screening report against the CCPA Guidelines for Prevention and Regulation of Dark Patterns, 2023.</p>
+<div class="card score">
+  <div class="ring" style="--p:{{ s['score'] }};--c:var(--{{ cls }})"><span>{{ s['score'] }}</span></div>
+  <div><span class="pill {{ cls }}">{{ grade }}</span><div class="grade">Trust Score {{ s['score'] }} / 100</div>
+  <span class="muted">{{ s['total'] }} findings across {{ s['pages'] }} page(s) · {{ s['source'] }} scan · {{ s['created_at'] }} UTC</span><br><br>
+  <a class="btn" href="{{ url_for('report_pdf', scan_id=s['id']) }}">Download PDF</a></div>
+</div>
+<div class="card wrap"><h2>CCPA specified dark patterns (Annexure 1)</h2>
+<table><thead><tr><th>#</th><th>Pattern</th><th>Findings</th><th>Auto-detect coverage</th></tr></thead><tbody>
+{% for t in table %}<tr><td>{{ t.id }}</td><td>{{ t.name }}</td><td class="sev{{ t.max_severity }}">{{ t.count }}</td><td class="cov-{{ t.coverage }}">{{ t.coverage }}</td></tr>{% endfor %}
+</tbody></table>
+<p class="muted">"limited" or "partial" coverage means a clean result for that pattern does not prove compliance; check it manually.</p></div>
+<h2>Findings</h2>
+{% for f in findings %}
+<div class="card finding s{{ f.severity }}"><span class="tag">{{ f.category }}</span> <span class="muted">{{ f.label }}</span> · <span class="sev{{ f.severity }}">severity {{ f.severity }}</span> · <span class="muted">found by {{ f.detected_by }}</span>
+<p style="margin:.5rem 0 0">{{ f.text }}</p></div>
+{% else %}<div class="card">No findings.</div>{% endfor %}
+<p class="muted">Automated screening aid. Not legal advice or a finding of violation.</p>
+{% endblock %}

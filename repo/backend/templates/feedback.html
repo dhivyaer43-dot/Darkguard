@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Review findings - DarkGuard{% endblock %}
+{% block body %}
+<h1>Review findings</h1>
+<p class="sub">Mark each finding as a real dark pattern or a false positive. Your answers are saved and used the next time the model is retrained. Reviews so far: {{ stats['n'] or 0 }} ({{ stats['fp'] or 0 }} false positives).</p>
+{% for r in rows %}
+<div class="card finding" id="f{{ r['id'] }}">
+  <span class="tag">{{ r['category'] }}</span> <span class="muted">on {{ r['domain'] }}</span>
+  <p>{{ r['text'] }}</p>
+  <button data-id="{{ r['id'] }}" data-fp="0">Real dark pattern</button>
+  <button class="ghost" data-id="{{ r['id'] }}" data-fp="1">False positive</button>
+</div>
+{% else %}<p class="muted">Nothing left to review.</p>{% endfor %}
+<script>
+document.querySelectorAll('button[data-id]').forEach(b => b.addEventListener('click', async () => {
+  const r = await fetch('/api/feedback', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({finding_id: +b.dataset.id, is_false_positive: b.dataset.fp === '1'})});
+  if (r.ok) document.getElementById('f' + b.dataset.id).remove();
+}));
+</script>
+{% endblock %}

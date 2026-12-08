@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Audit a site - DarkGuard{% endblock %}
+{% block body %}
+<h1>Audit a site</h1>
+<p class="sub">Paste a public URL. DarkGuard fetches up to 5 pages (home plus cart, pricing, subscription and cancel pages it can find), checks them against the 13 CCPA specified dark patterns and returns a Trust Score. Only audit sites you own or have permission to test.</p>
+<div class="card" style="max-width:640px">
+<form class="stack" method="post">
+  <label>Site URL<input type="text" name="url" placeholder="https://example.com" required></label>
+  <label style="font-weight:400"><input type="checkbox" name="js"> Render JavaScript (needs Selenium + Chrome)</label>
+  <button type="submit">Run audit</button>
+</form></div>
+{% endblock %}

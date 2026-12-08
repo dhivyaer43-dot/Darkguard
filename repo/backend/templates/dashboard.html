@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Scan history - DarkGuard{% endblock %}
+{% block body %}
+<h1>Scan history</h1>
+<p class="sub">Your scans from the extension and the audit scanner, with findings mapped to the CCPA dark patterns.</p>
+{% set n = scans|length %}
+<div class="stats">
+  <div class="stat"><b>{{ n }}</b><span>Scans recorded</span></div>
+  <div class="stat"><b>{{ ((scans|sum(attribute='score')) / n)|round|int if n else '-' }}</b><span>Average Trust Score</span></div>
+  <div class="stat"><b>{{ scans|sum(attribute='total') }}</b><span>Total findings</span></div>
+  <div class="stat"><b>{{ scans|map(attribute='domain')|unique|list|length }}</b><span>Sites covered</span></div>
+</div>
+{% if user['role'] == 'consumer' %}
+<div class="card keybox"><div><strong>Your extension API key</strong><br><span class="muted">Paste it in the extension so your scans appear here.</span></div>
+  <code id="key">{{ user['api_key'] }}</code><button class="copy ghost" type="button" id="copy">Copy</button></div>
+{% endif %}
+<div class="grid">
+  <div class="card"><h2>Findings by CCPA pattern</h2><canvas id="cat" height="230"></canvas><p id="cat-empty" class="muted" hidden>No findings yet. Run a scan from the extension or audit a site.</p></div>
+  <div class="card"><h2>Average Trust Score over time</h2><canvas id="trend" height="230"></canvas></div>
+</div>
+<div class="card wrap"><h2>Recent scans</h2>
+{% if scans %}
+<table><thead><tr><th>Site</th><th>Source</th><th>Trust Score</th><th>Findings</th><th>When (UTC)</th><th></th></tr></thead><tbody>
+{% for s in scans %}{% set cls = 'good' if s['score'] >= 80 else 'warn' if s['score'] >= 50 else 'bad' %}<tr>
+<td><strong>{{ s['domain'] }}</strong></td><td><span class="tag">{{ s['source'] }}</span></td>
+<td>{{ s['score'] }} <span class="pill {{ cls }}">{{ grade(s['score']) }}</span></td>
+<td>{{ s['total'] }}</td><td>{{ s['created_at'] }}</td>
+<td><a href="{{ url_for('report', scan_id=s['id']) }}">Report</a> · <a href="{{ url_for('report_pdf', scan_id=s['id']) }}">PDF</a></td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">No scans yet.</p>{% endif %}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+{% endblock %}

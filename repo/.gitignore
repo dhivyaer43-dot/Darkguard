@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+
+# Local data (never commit)
+backend/instance/*
+!backend/instance/.gitkeep
+backend/ml/models/*
+!backend/ml/models/.gitkeep
+backend/ml/results/*
+!backend/ml/results/.gitkeep
+backend/ml/data/*
+!backend/ml/data/.gitkeep
+*.db
+*.joblib
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}DarkGuard{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header class="top">
+  <a class="brand" href="{{ url_for('dashboard') }}">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5 13.2 12 15 7-1.8 12-7.5 12-15V7L16 2z" fill="#fff" opacity=".95"/><path d="M11 16.5l3.6 3.6L21.5 12" fill="none" stroke="#0b4da8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    DarkGuard</a>
+  {% if user %}
+    {% set ep = request.endpoint %}
+    <a class="nav {{ 'active' if ep in ('dashboard','report') }}" href="{{ url_for('dashboard') }}">Scan history</a>
+    <a class="nav {{ 'active' if ep == 'audit_page' }}" href="{{ url_for('audit_page') }}">Audit a site</a>
+    <a class="nav {{ 'active' if ep == 'leaderboard_page' }}" href="{{ url_for('leaderboard_page') }}">Leaderboard</a>
+    <a class="nav {{ 'active' if ep == 'feedback_page' }}" href="{{ url_for('feedback_page') }}">Review findings</a>
+    <a class="nav out" href="{{ url_for('logout') }}">Log out</a>
+  {% endif %}
+</header>
+<main>
+  {% for m in get_flashed_messages() %}<div class="flash" role="status">{{ m }}</div>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+</body></html>

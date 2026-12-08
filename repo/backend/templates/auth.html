@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Log in' }} - DarkGuard{% endblock %}
+{% block body %}
+<div class="auth">
+  <section class="hero">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5 13.2 12 15 7-1.8 12-7.5 12-15V7L16 2z" fill="#fff"/><path d="M11 16.5l3.6 3.6L21.5 12" fill="none" stroke="#0b4da8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>See the tricks before they work on you</h2>
+    <p>DarkGuard detects manipulative design on shopping and subscription sites and checks it against the 13 dark patterns specified by India’s CCPA.</p>
+    <ul><li>Real-time warnings from the Chrome extension</li><li>Site audit with a 0 to 100 Trust Score</li><li>Reports, PDF export and a feedback loop</li></ul>
+  </section>
+  <section class="formside">
+    <h1>{{ 'Create your account' if mode == 'register' else 'Welcome back' }}</h1>
+    <p class="sub">{{ 'Choose how you will use DarkGuard.' if mode == 'register' else 'Log in to see your scans and reports.' }}</p>
+    <form class="stack" method="post">
+      <label>Email<input type="email" name="email" required autocomplete="email"></label>
+      <label>Password<input type="password" name="password" required minlength="8" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"></label>
+      {% if mode == 'register' %}
+      <label>I am a<select name="role"><option value="consumer">Consumer (browser extension)</option><option value="auditor">Company / auditor</option></select></label>
+      {% endif %}
+      <button type="submit">{{ 'Create account' if mode == 'register' else 'Log in' }}</button>
+    </form>
+    <p class="muted">{% if mode == 'register' %}Have an account? <a href="{{ url_for('login') }}">Log in</a>{% else %}New here? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p>
+  </section>
+</div>
+{% endblock %}
